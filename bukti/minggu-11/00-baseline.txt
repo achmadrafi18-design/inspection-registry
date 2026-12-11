@@ -1,0 +1,38 @@
+### Baseline minggu 11 (commit 0988292, sebelum file baru)
+$ npx hardhat test solidity
+No contracts to compile
+
+Running Solidity tests
+
+  contracts/InspectionRegistryV2Individual.t.sol:InspectionRegistryV2IndividualTest
+    ✔ testRegrantedVendorCanSubmitNewIdWithoutTouchingHistory()
+    ✔ testRegrantDoesNotRestoreRevokedInspection()
+    ✔ testNonAdminCannotRegrantVendorRole()
+
+  contracts/InspectionRegistry.t.sol:InspectionRegistryTest
+    ✔ testSubmitStoresRecord()
+    ✔ testRegulatorCanApprove()
+    ✔ testNonRegulatorCannotApprove()
+    ✔ testDuplicateSubmitReverts()
+
+  contracts/InspectionRegistryV2.t.sol:InspectionRegistryV2Test
+    ✔ testVendorCannotGrantItselfRegulatorRole()
+    ✔ testVendorCannotApprove()
+    ✔ testUnregisteredVendorCannotSubmit()
+    ✔ testUnauthorizedCallLeavesNoContractLogs()
+    ✔ testSubmitStoresRecord()
+    ✔ testRevokedVendorCannotSubmitNewRecord()
+    ✔ testRevokedRecordCannotBeApprovedAgain()
+    ✔ testRevokeBeforeApprovalReverts()
+    ✔ testHappyPathThroughRevoke()
+    ✔ testEmptyReasonLeavesApprovedRecordUnchanged()
+    ✔ testEmptyIdReverts()
+    ✔ testEmptyEvidenceReverts()
+    ✔ testDuplicateCannotOverwriteRecord()
+    ✔ testApproveUnknownRevertsWithExactError()
+    ✔ testApprovalEmitsExactAuditEvent()
+    ✔ testAdminCanReplaceRegulator()
+
+
+  23 passing
+

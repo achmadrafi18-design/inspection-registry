@@ -1,0 +1,71 @@
+### M2: emit InspectionRevoked dikomentari di revoke()
+--- diff (aman -> mutasi) ---
+@@ -84,6 +84,6 @@
+         revocationReasons[id] = reasonHash;
+ 
+         emit StatusChanged(id, Status.APPROVED, Status.REVOKED, msg.sender);
+-        emit InspectionRevoked(id, reasonHash, msg.sender);
++        // emit InspectionRevoked(id, reasonHash, msg.sender);
+     }
+ }
+
+$ npx hardhat test solidity
+
+Compiled 5 Solidity files with solc 0.8.39 (evm target: osaka)
+
+Running Solidity tests
+
+  contracts/InspectionRegistryMockWeek11.t.sol:InspectionRegistryMockWeek11Test
+    ✔ testMockRevokedRejected()
+    ✔ testMockDependencyFailurePropagates()
+    ✔ testMockApprovedAccepted()
+    ✔ testGateAgainstRealRegistry()
+
+  contracts/InspectionRegistry.t.sol:InspectionRegistryTest
+    ✔ testSubmitStoresRecord()
+    ✔ testRegulatorCanApprove()
+    ✔ testNonRegulatorCannotApprove()
+    ✔ testDuplicateSubmitReverts()
+
+  contracts/InspectionRegistryV2.t.sol:InspectionRegistryV2Test
+    ✔ testVendorCannotGrantItselfRegulatorRole()
+    ✔ testVendorCannotApprove()
+    ✔ testUnregisteredVendorCannotSubmit()
+    ✔ testUnauthorizedCallLeavesNoContractLogs()
+    ✔ testSubmitStoresRecord()
+    ✔ testRevokedVendorCannotSubmitNewRecord()
+    ✔ testRevokedRecordCannotBeApprovedAgain()
+    ✔ testRevokeBeforeApprovalReverts()
+    ✔ testHappyPathThroughRevoke()
+    ✔ testEmptyReasonLeavesApprovedRecordUnchanged()
+    ✔ testEmptyIdReverts()
+    ✔ testEmptyEvidenceReverts()
+    ✔ testDuplicateCannotOverwriteRecord()
+    ✔ testApproveUnknownRevertsWithExactError()
+    ✔ testApprovalEmitsExactAuditEvent()
+    ✔ testAdminCanReplaceRegulator()
+
+  contracts/InspectionRegistryV2Individual.t.sol:InspectionRegistryV2IndividualTest
+    ✔ testRegrantedVendorCanSubmitNewIdWithoutTouchingHistory()
+    ✔ testRegrantDoesNotRestoreRevokedInspection()
+    ✔ testNonAdminCannotRegrantVendorRole()
+
+  contracts/InspectionRegistryWeek11.t.sol:InspectionRegistryWeek11Test
+    ✔ testUnauthorizedBeforeStateValidation()
+    ✔ testSameTimestampDoesNotImplyWrongOrder()
+    1) testRevokeAuditEventAndReason()
+    ✔ testFuzzTwoRecordsRemainIndependent(bytes32,bytes32) (runs: 256)
+    ✔ testFuzzDuplicateCannotChangeEvidence(bytes32) (runs: 256)
+    ✔ testConstructorRejectsZeroRegulator()
+    ✔ testConstructorRejectsZeroAdmin()
+    ✔ testAllTwelveStateOperationPairs()
+
+
+  34 passing
+  1 failing
+
+  1) InspectionRegistryWeek11Test#testRevokeAuditEventAndReason()
+    Error: expected two revoke logs
+      at InspectionRegistryWeek11Test.testRevokeAuditEventAndReason (contracts/InspectionRegistryWeek11.t.sol:99)
+
+

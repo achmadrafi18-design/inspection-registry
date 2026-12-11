@@ -1,0 +1,64 @@
+### Versi aman final minggu 11
+$ npx hardhat test solidity
+
+Compiled 6 Solidity files with solc 0.8.39 (evm target: osaka)
+
+Running Solidity tests
+
+  contracts/InspectionRegistryMockWeek11.t.sol:InspectionRegistryMockWeek11Test
+    ✔ testMockRevokedRejected()
+    ✔ testMockDependencyFailurePropagates()
+    ✔ testMockApprovedAccepted()
+    ✔ testGateAgainstRealRegistry()
+
+  contracts/InspectionRegistry.t.sol:InspectionRegistryTest
+    ✔ testSubmitStoresRecord()
+    ✔ testRegulatorCanApprove()
+    ✔ testNonRegulatorCannotApprove()
+    ✔ testDuplicateSubmitReverts()
+
+  contracts/InspectionRegistryV2.t.sol:InspectionRegistryV2Test
+    ✔ testVendorCannotGrantItselfRegulatorRole()
+    ✔ testVendorCannotApprove()
+    ✔ testUnregisteredVendorCannotSubmit()
+    ✔ testUnauthorizedCallLeavesNoContractLogs()
+    ✔ testSubmitStoresRecord()
+    ✔ testRevokedVendorCannotSubmitNewRecord()
+    ✔ testRevokedRecordCannotBeApprovedAgain()
+    ✔ testRevokeBeforeApprovalReverts()
+    ✔ testHappyPathThroughRevoke()
+    ✔ testEmptyReasonLeavesApprovedRecordUnchanged()
+    ✔ testEmptyIdReverts()
+    ✔ testEmptyEvidenceReverts()
+    ✔ testDuplicateCannotOverwriteRecord()
+    ✔ testApproveUnknownRevertsWithExactError()
+    ✔ testApprovalEmitsExactAuditEvent()
+    ✔ testAdminCanReplaceRegulator()
+
+  contracts/InspectionRegistryV2Individual.t.sol:InspectionRegistryV2IndividualTest
+    ✔ testRegrantedVendorCanSubmitNewIdWithoutTouchingHistory()
+    ✔ testRegrantDoesNotRestoreRevokedInspection()
+    ✔ testNonAdminCannotRegrantVendorRole()
+
+  contracts/InspectionRegistryWeek11Individual.t.sol:InspectionRegistryWeek11IndividualTest
+    ✔ testVendorAndStrangerCannotRevokeApproved()
+    ✔ testSubmitEmitsExactInspectionSubmittedEvent()
+
+  contracts/InspectionRegistryWeek11.t.sol:InspectionRegistryWeek11Test
+    ✔ testUnauthorizedBeforeStateValidation()
+    ✔ testSameTimestampDoesNotImplyWrongOrder()
+    ✔ testRevokeAuditEventAndReason()
+    ✔ testFuzzTwoRecordsRemainIndependent(bytes32,bytes32) (runs: 256)
+    ✔ testFuzzDuplicateCannotChangeEvidence(bytes32) (runs: 256)
+    ✔ testConstructorRejectsZeroRegulator()
+    ✔ testConstructorRejectsZeroAdmin()
+    ✔ testAllTwelveStateOperationPairs()
+
+
+  37 passing
+
+
+$ npx hardhat test
+
+37 passing (37 solidity)
+

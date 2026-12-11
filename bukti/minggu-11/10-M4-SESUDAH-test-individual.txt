@@ -1,0 +1,75 @@
+### M4 dengan test individual: InspectionSubmitted mencatat evidenceHash 0x0
+@@ -60,7 +60,7 @@
+             updatedAt: uint64(block.timestamp)
+         });
+ 
+-        emit InspectionSubmitted(id, msg.sender, evidenceHash);
++        emit InspectionSubmitted(id, msg.sender, bytes32(0));
+         emit StatusChanged(id, Status.NONE, Status.SUBMITTED, msg.sender);
+     }
+ 
+
+$ npx hardhat test solidity
+
+Compiled 6 Solidity files with solc 0.8.39 (evm target: osaka)
+
+Running Solidity tests
+
+  contracts/InspectionRegistryMockWeek11.t.sol:InspectionRegistryMockWeek11Test
+    ✔ testMockRevokedRejected()
+    ✔ testMockDependencyFailurePropagates()
+    ✔ testMockApprovedAccepted()
+    ✔ testGateAgainstRealRegistry()
+
+  contracts/InspectionRegistry.t.sol:InspectionRegistryTest
+    ✔ testSubmitStoresRecord()
+    ✔ testRegulatorCanApprove()
+    ✔ testNonRegulatorCannotApprove()
+    ✔ testDuplicateSubmitReverts()
+
+  contracts/InspectionRegistryV2Individual.t.sol:InspectionRegistryV2IndividualTest
+    ✔ testRegrantedVendorCanSubmitNewIdWithoutTouchingHistory()
+    ✔ testRegrantDoesNotRestoreRevokedInspection()
+    ✔ testNonAdminCannotRegrantVendorRole()
+
+  contracts/InspectionRegistryV2.t.sol:InspectionRegistryV2Test
+    ✔ testVendorCannotGrantItselfRegulatorRole()
+    ✔ testVendorCannotApprove()
+    ✔ testUnregisteredVendorCannotSubmit()
+    ✔ testUnauthorizedCallLeavesNoContractLogs()
+    ✔ testSubmitStoresRecord()
+    ✔ testRevokedVendorCannotSubmitNewRecord()
+    ✔ testRevokedRecordCannotBeApprovedAgain()
+    ✔ testRevokeBeforeApprovalReverts()
+    ✔ testHappyPathThroughRevoke()
+    ✔ testEmptyReasonLeavesApprovedRecordUnchanged()
+    ✔ testEmptyIdReverts()
+    ✔ testEmptyEvidenceReverts()
+    ✔ testDuplicateCannotOverwriteRecord()
+    ✔ testApproveUnknownRevertsWithExactError()
+    ✔ testApprovalEmitsExactAuditEvent()
+    ✔ testAdminCanReplaceRegulator()
+
+  contracts/InspectionRegistryWeek11.t.sol:InspectionRegistryWeek11Test
+    ✔ testUnauthorizedBeforeStateValidation()
+    ✔ testSameTimestampDoesNotImplyWrongOrder()
+    ✔ testRevokeAuditEventAndReason()
+    ✔ testFuzzTwoRecordsRemainIndependent(bytes32,bytes32) (runs: 256)
+    ✔ testFuzzDuplicateCannotChangeEvidence(bytes32) (runs: 256)
+    ✔ testConstructorRejectsZeroRegulator()
+    ✔ testConstructorRejectsZeroAdmin()
+    ✔ testAllTwelveStateOperationPairs()
+
+  contracts/InspectionRegistryWeek11Individual.t.sol:InspectionRegistryWeek11IndividualTest
+    ✔ testVendorAndStrangerCannotRevokeApproved()
+    1) testSubmitEmitsExactInspectionSubmittedEvent()
+
+
+  36 passing
+  1 failing
+
+  1) InspectionRegistryWeek11IndividualTest#testSubmitEmitsExactInspectionSubmittedEvent()
+    Error: wrong logged evidence
+      at InspectionRegistryWeek11IndividualTest.testSubmitEmitsExactInspectionSubmittedEvent (contracts/InspectionRegistryWeek11Individual.t.sol:89)
+
+

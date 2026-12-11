@@ -163,3 +163,111 @@ Hash bukti hanya membuktikan kecocokan byte terhadap commitment, bukan kualitas 
 | Alat | Claude (Anthropic) |
 | Bagian yang dibantu | Rekonstruksi V1, penyalinan kode acuan V2 dari panduan, 3 test individual, skrip skenario manual, draf README/refleksi |
 | Cara verifikasi | **(isi sendiri, mis.)** menjalankan `npx hardhat test solidity` di WSL sendiri, membaca setiap test individual, mengulang mutation check, mencoba skenario Remix VM sendiri |
+
+---
+
+## Minggu ke-11: automated testing pada InspectionRegistryV2
+
+Branch: `praktikum/minggu-11` · commit baseline: commit terakhir minggu 10 (`0988292`) · commit final: lihat `git log`.
+Business contract tetap V2 dan **tidak diubah** (`git diff 0988292 -- contracts/InspectionRegistryV2.sol` kosong).
+
+### File baru
+
+| File | Isi |
+|---|---|
+| `contracts/InspectionRegistryWeek11.t.sol` | 8 test function acuan: 2 constructor, 1 matrix 12 skenario, event revoke, timestamp sama, urutan guard, 2 fuzz |
+| `contracts/InspectionRegistryMockWeek11.t.sol` | 4 test function acuan: consumer `InspectionGateWeek11`, mock, integrasi lokal dengan V2 nyata |
+| `contracts/InspectionRegistryWeek11Individual.t.sol` | 2 regression test individual (hasil peer review) |
+
+### Hitungan test (jangan dicampur)
+
+| Hitungan | Jumlah |
+|---|---|
+| Test function acuan (16 + 8 + 4) | **28** |
+| + V1 (4) + individual minggu 10 (3) + individual minggu 11 (2) | **37 passing** total (`bukti/minggu-11/11-final-aman.txt`) |
+| Skenario di dalam `testAllTwelveStateOperationPairs` | 12 (3 sah, 9 ditolak) |
+| Run per fuzz test (output aktual) | `testFuzzTwoRecordsRemainIndependent(bytes32,bytes32) (runs: 256)`, `testFuzzDuplicateCannotChangeEvidence(bytes32) (runs: 256)` |
+
+Baseline sebelum file baru: 23 passing (`00-baseline.txt`). Setelah dua file acuan ditambahkan: 35 passing (`01-suite-baru.txt`).
+
+### Test matrix requirement–actor–state–input–expected–actual
+
+| Requirement | Actor | State awal | Input | Expected | Actual |
+|---|---|---|---|---|---|
+| submit hanya dari NONE | vendor | NONE / SUBMITTED / APPROVED / REVOKED | ID, EVIDENCE | SUBMITTED / `InvalidStatus(ID,0,1)` / `(ID,0,2)` / `(ID,0,3)` | ✔ (matrix) |
+| approve hanya dari SUBMITTED | regulator | NONE / SUBMITTED / APPROVED / REVOKED | ID | `InvalidStatus(ID,1,0)` / APPROVED / `(ID,1,2)` / `(ID,1,3)` | ✔ (matrix) |
+| revoke hanya dari APPROVED | regulator | NONE / SUBMITTED / APPROVED / REVOKED | ID, REASON | `InvalidStatus(ID,2,0)` / `(ID,2,1)` / REVOKED / `(ID,2,3)` | ✔ (matrix) |
+| call gagal tidak mengubah record | sesuai op | 9 pasangan ilegal | — | snapshot (vendor, evidence, status, time, reason) sama | ✔ (matrix) |
+| alamat otoritas valid | deployer | — | admin = 0x0 / regulator = 0x0 | `ZeroAddress()` | ✔ |
+| event revoke sesuai storage | regulator | APPROVED | ID, REASON | 2 log: `StatusChanged(2→3)`, `InspectionRevoked(ID, REASON, regulator)`; storage reason = REASON | ✔ |
+| timestamp boleh sama | vendor, regulator | NONE | 3 aksi di t=1000 | REVOKED, `updatedAt` = 1000 | ✔ |
+| authorization sebelum state | vendor | NONE | approve(ID) | `AccessControlUnauthorizedAccount(vendor, REGULATOR_ROLE)` (bukan `InvalidStatus`) | ✔ |
+| record independen | vendor, regulator | dua ID berbeda (fuzz) | approve ID pertama | ID kedua identik | ✔ 256 run |
+| ID tidak dapat dipakai ulang | vendor | SUBMITTED | replacement acak (fuzz, termasuk 0x0) | `InvalidStatus(ID,0,1)`; record identik | ✔ 256 run |
+| consumer menerima APPROVED | gate | mock APPROVED | ID | `true` | ✔ |
+| consumer menolak REVOKED | gate | mock REVOKED | ID | `NotApproved(ID, REVOKED)` | ✔ |
+| kegagalan dependency diteruskan | gate | mock broken | ID | `DependencyUnavailable()` | ✔ |
+| integrasi lokal 2 kontrak | gate + V2 nyata | APPROVED → REVOKED | ID | `true`, lalu `NotApproved(ID, REVOKED)` | ✔ |
+| *Individual:* hanya regulator boleh revoke | vendor, stranger | APPROVED | ID, REASON valid | `AccessControlUnauthorizedAccount(caller, REGULATOR_ROLE)`; 0 log; record + reason identik | ✔ |
+| *Individual:* event submit sesuai storage | vendor | NONE | ID, EVIDENCE | `InspectionSubmitted(ID, vendor, EVIDENCE)` + `StatusChanged(0→1, vendor)`; evidence log = storage | ✔ |
+
+### Fuzz: batas domain
+
+- `testFuzzTwoRecordsRemainIndependent` menormalkan input agar nonzero dan berbeda, jadi test ini **tidak** menguji zero ID atau duplicate. Kasus itu tetap ditangani `testEmptyIdReverts` dan `testDuplicateCannotOverwriteRecord`.
+- `testFuzzDuplicateCannotChangeEvidence` sengaja menerima replacement 0x0. Karena `atStatus` berjalan sebelum validasi evidence, error yang diharapkan tetap `InvalidStatus`.
+- Keduanya menguji property pada satu alur tetap. Ini bukan stateful invariant testing atas urutan acak grant/revoke/submit/approve, dan bukan bukti formal.
+
+### Coverage
+
+Perintah: `npx hardhat test solidity --coverage` (flag bawaan Hardhat 3, tanpa plugin `solidity-coverage`). Bukti: `bukti/minggu-11/12-coverage-final.txt`, `coverage-index.png`, `coverage-InspectionRegistryV2.png`.
+
+| File | Line % | Statement % (tabel terminal) | Uncovered |
+|---|---|---|---|
+| `contracts/InspectionRegistry.sol` (V1) | 73.91 | 66.67 | 49, 56-60 |
+| `contracts/InspectionRegistryV2.sol` | **100.00** (28/28) | **100.00** | – |
+| Total | 88.24 | 85.42 | |
+
+- **Branch coverage: tidak tersedia.** `lcov.info` tidak berisi data branch (tidak ada baris `BRDA`). Halaman HTML menulis "Branches 100% 0/0" dan "Functions 100% 0/0", tetapi `0/0` artinya tidak diukur, bukan 100%.
+- **Denominator:** laporan hanya mencakup source non-test di `contracts/` (V1 dan V2). Test contract (`*.t.sol`) dan mock/consumer di dalamnya tidak dihitung, begitu pula library OpenZeppelin. Angka Total menggabungkan V1 dan V2, jadi jangan dibandingkan langsung dengan angka V2 saja. Kolom "Statements" di HTML (45/51 = 88,23%) mengikuti hitungan baris, berbeda dari kolom Statement % di tabel terminal (85,42%).
+- V1 tidak 100% karena test minggu 9 tidak pernah memanggil `revoke` V1 (baris 56-60) dan tidak menguji `approve` dari state yang salah (baris 49).
+- **Baris tereksekusi dan assertion yang memeriksanya:** `revocationReasons[id] = reasonHash;` di `revoke` diperiksa oleh `require(registry.revocationReasons(ID) == REASON, "wrong stored reason")` di `testRevokeAuditEventAndReason` (juga `testHappyPathThroughRevoke`).
+- **Behavior yang belum dijamin meski coverage 100%:** sebelum test individual, baris `emit InspectionSubmitted(...)` dan modifier `onlyRole` di `revoke` sudah tereksekusi (coverage 100%), tetapi mutasi M3/M4 di bawah tetap lolos dari 35 test. Coverage hanya menunjukkan baris dijalankan, bukan bahwa hasilnya diperiksa.
+
+### Mutation check
+
+| Eksperimen | Kode berubah | Test yang mendeteksi | Mengapa gagal | Setelah dipulihkan |
+|---|---|---|---|---|
+| M1 | `approve`: `onlyRole(REGULATOR_ROLE)` dihapus | `testVendorCannotApprove`, `testUnauthorizedCallLeavesNoContractLogs`, `testAdminCanReplaceRegulator` (`call should revert`) dan `testUnauthorizedBeforeStateValidation` (`wrong error`). 31 passing, 4 failing | Tiga test pertama membuktikan **akses terlarang benar-benar berhasil** (vendor/regulator lama bisa approve). Test keempat hanya mendeteksi **perubahan urutan error**: ID belum ada, jadi error berubah menjadi `InvalidStatus`, bukan karena approve berhasil | 35 passing |
+| M2 | `revoke`: `emit InspectionRevoked(...)` dikomentari | hanya `testRevokeAuditEventAndReason` (`expected two revoke logs`). 34 passing, 1 failing | Bukti audit hilang padahal state dan reason storage tetap benar. 16 test minggu 10 tetap lulus karena tidak ada yang memeriksa event ini | 35 passing |
+
+Bukti: `bukti/minggu-11/03` s.d. `06`. Mutasi hanya sementara. Kontrak yang di-commit adalah versi aman.
+
+### Peer review dan regression test individual
+
+> **Isi nama reviewer dan lakukan pertukaran dengan pasanganmu sendiri.** Temuan di bawah ini nyata dan bisa diulang: dua mutasi lolos dari seluruh suite.
+
+| | |
+|---|---|
+| Reviewer | **(nama pasangan)** |
+| Temuan 1 | Tidak ada test yang memanggil `revoke` dengan caller tanpa `REGULATOR_ROLE`. Mutasi M3 (hapus `onlyRole` dari `revoke`) → **35 passing, 0 failing** (`07-M3-...SEBELUM-test-individual.txt`) |
+| Temuan 2 | Tidak ada test yang memeriksa log dari `submit`. Mutasi M4 (`InspectionSubmitted` mencatat evidence 0x0) → **35 passing, 0 failing** (`08-M4-...SEBELUM-test-individual.txt`) |
+| Respons | Menulis test lebih dulu, membuktikan test gagal pada mutasi, memulihkan kode, lalu menyimpan test sebagai regression protection. Kode produksi V2 sudah benar, jadi tidak ada perubahan produksi |
+| Test tambahan | `testVendorAndStrangerCannotRevokeApproved` → gagal pada M3 (`non-regulator revoked`, 36/1). `testSubmitEmitsExactInspectionSubmittedEvent` → gagal pada M4 (`wrong logged evidence`, 36/1). Bukti: `09-`, `10-` |
+
+**Perbedaan dari test yang sudah ada:** `testVendorCannotApprove` hanya menguji role pada `approve`; matrix minggu 11 selalu memakai regulator untuk `revoke`. `testApprovalEmitsExactAuditEvent` dan `testRevokeAuditEventAndReason` hanya merekam log `approve`/`revoke`, sedangkan test baru memeriksa log `submit`. Test revoke baru menyiapkan state APPROVED dan reason valid agar kegagalan hanya bisa berasal dari guard role.
+
+### Keterbatasan mock dan fuzz
+
+Mock yang lulus tidak membuktikan oracle/registry nyata benar, RPC selalu tersedia, atau frontend sudah terintegrasi. `testGateAgainstRealRegistry` adalah integrasi lokal dua kontrak, bukan end-to-end DApp. Fuzz memakai alur tetap (lihat batas domain di atas).
+
+### Refleksi (DRAF, tulis ulang dengan kata-katamu sendiri, 100–150 kata)
+
+> Suite minggu 10 tidak memeriksa event `InspectionRevoked`. Ketika M2 mengomentari emit tersebut, ke-16 test lama tetap hijau dan hanya `testRevokeAuditEventAndReason` yang gagal. Ini menunjukkan bahwa state yang benar belum berarti jejak audit juga benar. Keterbatasan yang saya catat: `RegistryReadMockWeek11` hanya mengembalikan status yang saya tentukan sendiri, sehingga tidak membuktikan perilaku registry atau jaringan nyata, dan fuzz `testFuzzTwoRecordsRemainIndependent` menormalkan input sehingga zero ID tidak pernah diuji di sana. Test individual paling penting adalah `testVendorAndStrangerCannotRevokeApproved`: tanpa test ini, menghapus `onlyRole(REGULATOR_ROLE)` dari `revoke` lolos dari 35 test walaupun coverage V2 sudah 100%. Coverage tinggi tidak sama dengan assertion yang tajam.
+
+### Deklarasi penggunaan AI (minggu 11)
+
+| | |
+|---|---|
+| Alat | Claude (Anthropic) |
+| Bagian yang dibantu | Penyalinan 12 test acuan dari panduan, eksperimen mutasi M1–M4, 2 regression test individual, screenshot coverage, draf README/refleksi |
+| Cara verifikasi | **(isi sendiri)** |

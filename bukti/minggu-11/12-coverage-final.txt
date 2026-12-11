@@ -1,0 +1,73 @@
+$ npx hardhat test solidity --coverage   (versi aman final, 37 test)
+
+Compiled 8 Solidity files with solc 0.8.39 (evm target: osaka)
+
+Running Solidity tests
+
+  contracts/InspectionRegistryMockWeek11.t.sol:InspectionRegistryMockWeek11Test
+    ✔ testMockRevokedRejected()
+    ✔ testMockDependencyFailurePropagates()
+    ✔ testMockApprovedAccepted()
+    ✔ testGateAgainstRealRegistry()
+
+  contracts/InspectionRegistry.t.sol:InspectionRegistryTest
+    ✔ testSubmitStoresRecord()
+    ✔ testRegulatorCanApprove()
+    ✔ testNonRegulatorCannotApprove()
+    ✔ testDuplicateSubmitReverts()
+
+  contracts/InspectionRegistryV2.t.sol:InspectionRegistryV2Test
+    ✔ testVendorCannotGrantItselfRegulatorRole()
+    ✔ testVendorCannotApprove()
+    ✔ testUnregisteredVendorCannotSubmit()
+    ✔ testUnauthorizedCallLeavesNoContractLogs()
+    ✔ testSubmitStoresRecord()
+    ✔ testRevokedVendorCannotSubmitNewRecord()
+    ✔ testRevokedRecordCannotBeApprovedAgain()
+    ✔ testRevokeBeforeApprovalReverts()
+    ✔ testHappyPathThroughRevoke()
+    ✔ testEmptyReasonLeavesApprovedRecordUnchanged()
+    ✔ testEmptyIdReverts()
+    ✔ testEmptyEvidenceReverts()
+    ✔ testDuplicateCannotOverwriteRecord()
+    ✔ testApproveUnknownRevertsWithExactError()
+    ✔ testApprovalEmitsExactAuditEvent()
+    ✔ testAdminCanReplaceRegulator()
+
+  contracts/InspectionRegistryV2Individual.t.sol:InspectionRegistryV2IndividualTest
+    ✔ testRegrantedVendorCanSubmitNewIdWithoutTouchingHistory()
+    ✔ testRegrantDoesNotRestoreRevokedInspection()
+    ✔ testNonAdminCannotRegrantVendorRole()
+
+  contracts/InspectionRegistryWeek11Individual.t.sol:InspectionRegistryWeek11IndividualTest
+    ✔ testVendorAndStrangerCannotRevokeApproved()
+    ✔ testSubmitEmitsExactInspectionSubmittedEvent()
+
+  contracts/InspectionRegistryWeek11.t.sol:InspectionRegistryWeek11Test
+    ✔ testUnauthorizedBeforeStateValidation()
+    ✔ testSameTimestampDoesNotImplyWrongOrder()
+    ✔ testRevokeAuditEventAndReason()
+    ✔ testFuzzTwoRecordsRemainIndependent(bytes32,bytes32) (runs: 256)
+    ✔ testFuzzDuplicateCannotChangeEvidence(bytes32) (runs: 256)
+    ✔ testConstructorRejectsZeroRegulator()
+    ✔ testConstructorRejectsZeroAdmin()
+    ✔ testAllTwelveStateOperationPairs()
+
+
+  37 passing
+Saved html report to /root/blockchain-lab/inspection-registry/coverage/html
+╔═════════════════════════════════════════════════════════════════════════════╗
+║                               Coverage Report                               ║
+╚═════════════════════════════════════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════╗
+║ File Coverage                                                               ║
+╟────────────────────────────────────┬────────┬─────────────┬─────────────────╢
+║ File Path                          │ Line % │ Statement % │ Uncovered Lines ║
+╟────────────────────────────────────┼────────┼─────────────┼─────────────────╢
+║ contracts/InspectionRegistry.sol   │ 73.91  │ 66.67       │ 49, 56-60       ║
+║ contracts/InspectionRegistryV2.sol │ 100.00 │ 100.00      │ -               ║
+╟────────────────────────────────────┼────────┼─────────────┼─────────────────╢
+║ Total                              │ 88.24  │ 85.42       │                 ║
+╚════════════════════════════════════╧════════╧═════════════╧═════════════════╝
+
+
