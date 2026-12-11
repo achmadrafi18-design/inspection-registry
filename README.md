@@ -8,8 +8,6 @@ Praktikum Blockchain & Distributed Ledger Technology
 | NIM | 2313000018 |
 | URL repo | https://github.com/achmadrafi18-design/inspection-registry |
 
-> Hash commit di bawah adalah hash di repo yang saya buat. Setelah kamu push atau commit ulang di laptopmu, ganti dengan hash milikmu (`git log --oneline`).
-
 ## Lingkungan dan versi
 
 | Komponen | Versi |
@@ -20,7 +18,7 @@ Praktikum Blockchain & Distributed Ledger Technology
 | Solidity | 0.8.39 (kompatibel dengan `pragma ^0.8.24`), profil default tanpa optimizer, profil `production` optimizer 200 run |
 | OpenZeppelin Contracts | 5.4.0 (`--save-exact`) |
 
-`hardhat.config.ts` membaca variabel opsional `SOLC_PATH`. Jika diisi, Hardhat memakai compiler lokal (mis. `soljson.js` dari paket npm `solc@0.8.39`) dan tidak mengunduh dari `binaries.soliditylang.org`. Variabel ini hanya dipakai di lingkungan yang memblokir host tersebut. Di laptop biasa, biarkan kosong.
+`hardhat.config.ts` membaca variabel opsional `SOLC_PATH`. Jika diisi, Hardhat memakai compiler lokal (mis. `soljson.js` dari paket npm `solc@0.8.39`) dan tidak mengunduh dari `binaries.soliditylang.org`. Variabel ini hanya dipakai di lingkungan yang memblokir host tersebut. Di laptop saya `SOLC_PATH` tidak diset; Hardhat mengunduh solc 0.8.39 secara otomatis.
 
 ## Perintah reproduksi
 
@@ -38,7 +36,7 @@ npx hardhat run scripts/week10-scenario.ts   # skenario manual 10 langkah (opsio
 
 - `contracts/InspectionRegistry.sol`: satu regulator `immutable`, semua address boleh `submit`, error `Unauthorized()`/`InvalidStatus()` tanpa konteks, `revoke(id)` tanpa alasan.
 - `contracts/InspectionRegistry.t.sol`: 4 test dasar (submit, regulator approve, non-regulator ditolak, duplicate ditolak).
-- Commit baseline: `4c2155c` (branch `main`). Hasil: 4 passing.
+- Commit baseline: `ad2e6a8` (branch `main`). Hasil: 4 passing.
 
 V1 dan test-nya **tidak diubah** di minggu 10 dan 11.
 
@@ -46,7 +44,7 @@ V1 dan test-nya **tidak diubah** di minggu 10 dan 11.
 
 ## Minggu ke-10: correctness dan kontrol akses (V2)
 
-Branch: `praktikum/minggu-10` · commit baseline `4c2155c` · commit V2 acuan `dc1e7ad` · commit final: lihat `git log`.
+Branch: `praktikum/minggu-10` · commit baseline `ad2e6a8` · commit V2 acuan `e12288f` · commit final: `2344090`.
 
 ### Ringkasan perubahan V1 → V2
 
@@ -152,9 +150,9 @@ V2 tidak melakukan external call di fungsi bisnis. Urutannya check (role, status
 
 Hash bukti hanya membuktikan kecocokan byte terhadap commitment, bukan kualitas inspeksi. `updatedAt` adalah timestamp blok, bukan waktu inspeksi. Satu address boleh memegang role vendor dan regulator sekaligus (V2 tidak melarang self-approval), dan `AccessControl` tidak menjamin pemisahan manusia atau organisasi.
 
-### Refleksi (DRAF, tulis ulang dengan kata-katamu sendiri, 100–150 kata)
+### Refleksi
 
-> Asumsi V1 yang berubah adalah bahwa "regulator" cukup satu alamat tetap. Di V2, siapa yang boleh bertindak menjadi data yang bisa diubah admin, sehingga muncul pertanyaan baru: apa yang terjadi pada histori saat role dicabut. Test yang paling meyakinkan adalah `testVendorCannotApprove`: saat mutation check menghapus `onlyRole(REGULATOR_ROLE)` dari `approve`, test ini langsung gagal dengan pesan `call should revert`, bersama `testUnauthorizedCallLeavesNoContractLogs` dan `testAdminCanReplaceRegulator`. Dari test individual `testRegrantDoesNotRestoreRevokedInspection` saya belajar bahwa memulihkan role berbeda dengan memulihkan status inspeksi. Risiko yang belum diatasi: satu address boleh memegang role vendor dan regulator sekaligus sehingga self-approval masih mungkin, dan hash bukti tidak membuktikan dokumen aslinya benar.
+> Asumsi V1 yang berubah adalah bahwa regulator cukup satu alamat tetap. Di V2 siapa yang boleh bertindak menjadi data yang dikelola admin lewat role, sehingga saya harus memikirkan apa yang terjadi pada histori ketika role dicabut. Test yang menangkap bug adalah `testVendorCannotApprove`: saat `onlyRole(REGULATOR_ROLE)` dihapus dari `approve`, test ini gagal dengan pesan `call should revert`, bersama `testUnauthorizedCallLeavesNoContractLogs` dan `testAdminCanReplaceRegulator`. Dari test individual `testRegrantDoesNotRestoreRevokedInspection` saya belajar bahwa memberi kembali role kepada vendor tidak sama dengan memulihkan inspeksi yang sudah REVOKED. Risiko yang belum diatasi: satu address masih boleh memegang role vendor dan regulator sekaligus sehingga self-approval mungkin terjadi, dan hash bukti tidak membuktikan dokumen inspeksinya benar.
 
 ### Deklarasi penggunaan AI
 
@@ -162,14 +160,14 @@ Hash bukti hanya membuktikan kecocokan byte terhadap commitment, bukan kualitas 
 |---|---|
 | Alat | Claude (Anthropic) |
 | Bagian yang dibantu | Rekonstruksi V1, penyalinan kode acuan V2 dari panduan, 3 test individual, skrip skenario manual, draf README/refleksi |
-| Cara verifikasi | **(isi sendiri, mis.)** menjalankan `npx hardhat test solidity` di WSL sendiri, membaca setiap test individual, mengulang mutation check, mencoba skenario Remix VM sendiri |
+| Cara verifikasi | Menjalankan ulang `npm ci` dan seluruh Solidity test di WSL laptop sendiri (37 passing); membaca ketiga test individual dan mencocokkannya dengan expected behavior; mengubah author commit menjadi nama sendiri |
 
 ---
 
 ## Minggu ke-11: automated testing pada InspectionRegistryV2
 
-Branch: `praktikum/minggu-11` · commit baseline: commit terakhir minggu 10 (`0988292`) · commit final: lihat `git log`.
-Business contract tetap V2 dan **tidak diubah** (`git diff 0988292 -- contracts/InspectionRegistryV2.sol` kosong).
+Branch: `praktikum/minggu-11` · commit baseline: commit terakhir minggu 10 (`2344090`) · commit final: lihat `git log`.
+Business contract tetap V2 dan **tidak diubah** (`git diff 2344090 -- contracts/InspectionRegistryV2.sol` kosong).
 
 ### File baru
 
@@ -189,6 +187,10 @@ Business contract tetap V2 dan **tidak diubah** (`git diff 0988292 -- contracts/
 | Run per fuzz test (output aktual) | `testFuzzTwoRecordsRemainIndependent(bytes32,bytes32) (runs: 256)`, `testFuzzDuplicateCannotChangeEvidence(bytes32) (runs: 256)` |
 
 Baseline sebelum file baru: 23 passing (`00-baseline.txt`). Setelah dua file acuan ditambahkan: 35 passing (`01-suite-baru.txt`).
+
+Dijalankan ulang di WSL laptop sendiri:
+
+![37 passing di WSL laptop sendiri](bukti/screenshot/ss-37-passing.png)
 
 ### Test matrix requirement–actor–state–input–expected–actual
 
@@ -233,6 +235,10 @@ Perintah: `npx hardhat test solidity --coverage` (flag bawaan Hardhat 3, tanpa p
 - **Baris tereksekusi dan assertion yang memeriksanya:** `revocationReasons[id] = reasonHash;` di `revoke` diperiksa oleh `require(registry.revocationReasons(ID) == REASON, "wrong stored reason")` di `testRevokeAuditEventAndReason` (juga `testHappyPathThroughRevoke`).
 - **Behavior yang belum dijamin meski coverage 100%:** sebelum test individual, baris `emit InspectionSubmitted(...)` dan modifier `onlyRole` di `revoke` sudah tereksekusi (coverage 100%), tetapi mutasi M3/M4 di bawah tetap lolos dari 35 test. Coverage hanya menunjukkan baris dijalankan, bukan bahwa hasilnya diperiksa.
 
+Coverage di laptop sendiri:
+
+![Coverage di laptop sendiri](bukti/screenshot/ss-coverage.png)
+
 ### Mutation check
 
 | Eksperimen | Kode berubah | Test yang mendeteksi | Mengapa gagal | Setelah dipulihkan |
@@ -241,6 +247,15 @@ Perintah: `npx hardhat test solidity --coverage` (flag bawaan Hardhat 3, tanpa p
 | M2 | `revoke`: `emit InspectionRevoked(...)` dikomentari | hanya `testRevokeAuditEventAndReason` (`expected two revoke logs`). 34 passing, 1 failing | Bukti audit hilang padahal state dan reason storage tetap benar. 16 test minggu 10 tetap lulus karena tidak ada yang memeriksa event ini | 35 passing |
 
 Bukti: `bukti/minggu-11/03` s.d. `06`. Mutasi hanya sementara. Kontrak yang di-commit adalah versi aman.
+
+**Diulang sendiri di laptop: mutasi M3 (`onlyRole(REGULATOR_ROLE)` dihapus dari `revoke`).**
+Baris `external onlyRole(REGULATOR_ROLE) atStatus(id, Status.APPROVED)` diubah menjadi `external atStatus(id, Status.APPROVED)`. Hasilnya 36 passing, 1 failing: hanya `testVendorAndStrangerCannotRevokeApproved` yang gagal (`non-regulator revoked`). Setelah dipulihkan dengan `git checkout -- contracts/InspectionRegistryV2.sol`, hasil kembali 37 passing.
+
+![Mutasi M3: 36 passing, 1 failing](bukti/screenshot/ss-mutasi-gagal.png)
+
+![Setelah dipulihkan: 37 passing](bukti/screenshot/ss-mutasi-pulih.png)
+
+Catatan: pada percobaan pertama kata `external` ikut terhapus sehingga muncul `Error HHE910: Compilation failed`. Itu bukan mutasi yang valid, karena kontrak tidak terkompilasi dan test tidak berjalan sama sekali. Mutasi yang benar harus tetap lolos compile supaya yang diuji adalah kekuatan test, bukan sintaks.
 
 ### Peer review dan regression test individual
 
@@ -260,9 +275,9 @@ Bukti: `bukti/minggu-11/03` s.d. `06`. Mutasi hanya sementara. Kontrak yang di-c
 
 Mock yang lulus tidak membuktikan oracle/registry nyata benar, RPC selalu tersedia, atau frontend sudah terintegrasi. `testGateAgainstRealRegistry` adalah integrasi lokal dua kontrak, bukan end-to-end DApp. Fuzz memakai alur tetap (lihat batas domain di atas).
 
-### Refleksi (DRAF, tulis ulang dengan kata-katamu sendiri, 100–150 kata)
+### Refleksi
 
-> Suite minggu 10 tidak memeriksa event `InspectionRevoked`. Ketika M2 mengomentari emit tersebut, ke-16 test lama tetap hijau dan hanya `testRevokeAuditEventAndReason` yang gagal. Ini menunjukkan bahwa state yang benar belum berarti jejak audit juga benar. Keterbatasan yang saya catat: `RegistryReadMockWeek11` hanya mengembalikan status yang saya tentukan sendiri, sehingga tidak membuktikan perilaku registry atau jaringan nyata, dan fuzz `testFuzzTwoRecordsRemainIndependent` menormalkan input sehingga zero ID tidak pernah diuji di sana. Test individual paling penting adalah `testVendorAndStrangerCannotRevokeApproved`: tanpa test ini, menghapus `onlyRole(REGULATOR_ROLE)` dari `revoke` lolos dari 35 test walaupun coverage V2 sudah 100%. Coverage tinggi tidak sama dengan assertion yang tajam.
+> Hal yang tidak terdeteksi suite minggu 10 adalah hilangnya event `InspectionRevoked`: ketika M2 mengomentari emit tersebut, ke-16 test lama tetap hijau dan hanya `testRevokeAuditEventAndReason` yang gagal. Jadi state akhir yang benar belum menjamin jejak auditnya benar. Keterbatasan mock: `RegistryReadMockWeek11` hanya mengembalikan status yang ditentukan sendiri, sehingga tidak membuktikan perilaku registry atau jaringan nyata; fuzz `testFuzzTwoRecordsRemainIndependent` juga menormalkan input sehingga zero ID tidak diuji di sana. Test individual paling penting bagi saya adalah `testVendorAndStrangerCannotRevokeApproved`. Saat saya sendiri menghapus `onlyRole(REGULATOR_ROLE)` dari `revoke`, hanya test ini yang gagal, padahal coverage V2 sudah 100%. Saya juga belajar bahwa mutasi harus tetap lolos compile; percobaan pertama saya gagal compile karena `external` ikut terhapus.
 
 ### Deklarasi penggunaan AI (minggu 11)
 
@@ -270,4 +285,4 @@ Mock yang lulus tidak membuktikan oracle/registry nyata benar, RPC selalu tersed
 |---|---|
 | Alat | Claude (Anthropic) |
 | Bagian yang dibantu | Penyalinan 12 test acuan dari panduan, eksperimen mutasi M1–M4, 2 regression test individual, screenshot coverage, draf README/refleksi |
-| Cara verifikasi | **(isi sendiri)** |
+| Cara verifikasi | Menjalankan 37 test dan coverage di WSL laptop sendiri; mengulang mutasi M3 sendiri (hapus `onlyRole(REGULATOR_ROLE)` dari `revoke` → 36 passing, 1 failing → dipulihkan → 37 passing); membaca dan memahami kedua regression test individual |
