@@ -1,0 +1,36 @@
+$ npx hardhat compile
+
+Compiled 2 Solidity files with solc 0.8.39 (evm target: osaka)
+
+$ npx hardhat test solidity
+No contracts to compile
+
+Running Solidity tests
+
+  contracts/InspectionRegistry.t.sol:InspectionRegistryTest
+    ✔ testSubmitStoresRecord()
+    ✔ testRegulatorCanApprove()
+    ✔ testNonRegulatorCannotApprove()
+    ✔ testDuplicateSubmitReverts()
+
+  contracts/InspectionRegistryV2.t.sol:InspectionRegistryV2Test
+    ✔ testVendorCannotGrantItselfRegulatorRole()
+    ✔ testVendorCannotApprove()
+    ✔ testUnregisteredVendorCannotSubmit()
+    ✔ testUnauthorizedCallLeavesNoContractLogs()
+    ✔ testSubmitStoresRecord()
+    ✔ testRevokedVendorCannotSubmitNewRecord()
+    ✔ testRevokedRecordCannotBeApprovedAgain()
+    ✔ testRevokeBeforeApprovalReverts()
+    ✔ testHappyPathThroughRevoke()
+    ✔ testEmptyReasonLeavesApprovedRecordUnchanged()
+    ✔ testEmptyIdReverts()
+    ✔ testEmptyEvidenceReverts()
+    ✔ testDuplicateCannotOverwriteRecord()
+    ✔ testApproveUnknownRevertsWithExactError()
+    ✔ testApprovalEmitsExactAuditEvent()
+    ✔ testAdminCanReplaceRegulator()
+
+
+  20 passing
+

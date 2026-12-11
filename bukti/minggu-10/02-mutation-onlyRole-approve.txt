@@ -1,0 +1,67 @@
+### MUTASI: onlyRole(REGULATOR_ROLE) dihapus dari approve()
+diff --git acontracts/InspectionRegistryV2.sol (aman) b/contracts/InspectionRegistryV2.sol
+index c088db8..be74b22 100644
+--- acontracts/InspectionRegistryV2.sol (aman)
++++ b/contracts/InspectionRegistryV2.sol
+@@ -65,7 +65,7 @@ contract InspectionRegistryV2 is AccessControl {
+     }
+ 
+     function approve(bytes32 id)
+-        external onlyRole(REGULATOR_ROLE) atStatus(id, Status.SUBMITTED)
++        external atStatus(id, Status.SUBMITTED)
+     {
+         Record storage record = records[id];
+         record.status = Status.APPROVED;
+
+$ npx hardhat test solidity
+
+Compiled 2 Solidity files with solc 0.8.39 (evm target: osaka)
+
+Running Solidity tests
+
+  contracts/InspectionRegistry.t.sol:InspectionRegistryTest
+    ✔ testSubmitStoresRecord()
+    ✔ testRegulatorCanApprove()
+    ✔ testNonRegulatorCannotApprove()
+    ✔ testDuplicateSubmitReverts()
+
+  contracts/InspectionRegistryV2.t.sol:InspectionRegistryV2Test
+    ✔ testVendorCannotGrantItselfRegulatorRole()
+    1) testVendorCannotApprove()
+    ✔ testUnregisteredVendorCannotSubmit()
+    2) testUnauthorizedCallLeavesNoContractLogs()
+    ✔ testSubmitStoresRecord()
+    ✔ testRevokedVendorCannotSubmitNewRecord()
+    ✔ testRevokedRecordCannotBeApprovedAgain()
+    ✔ testRevokeBeforeApprovalReverts()
+    ✔ testHappyPathThroughRevoke()
+    ✔ testEmptyReasonLeavesApprovedRecordUnchanged()
+    ✔ testEmptyIdReverts()
+    ✔ testEmptyEvidenceReverts()
+    ✔ testDuplicateCannotOverwriteRecord()
+    ✔ testApproveUnknownRevertsWithExactError()
+    ✔ testApprovalEmitsExactAuditEvent()
+    3) testAdminCanReplaceRegulator()
+
+
+  17 passing
+  3 failing
+
+  1) InspectionRegistryV2Test#testVendorCannotApprove()
+    Error: call should revert
+      at InspectionRegistryV2Test._expectError (contracts/InspectionRegistryV2.t.sol:56)
+      at InspectionRegistryV2Test.testVendorCannotApprove (contracts/InspectionRegistryV2.t.sol:107)
+
+
+  2) InspectionRegistryV2Test#testUnauthorizedCallLeavesNoContractLogs()
+    Error: call should revert
+      at InspectionRegistryV2Test._expectError (contracts/InspectionRegistryV2.t.sol:56)
+      at InspectionRegistryV2Test.testUnauthorizedCallLeavesNoContractLogs (contracts/InspectionRegistryV2.t.sol:258)
+
+
+  3) InspectionRegistryV2Test#testAdminCanReplaceRegulator()
+    Error: call should revert
+      at InspectionRegistryV2Test._expectError (contracts/InspectionRegistryV2.t.sol:56)
+      at InspectionRegistryV2Test.testAdminCanReplaceRegulator (contracts/InspectionRegistryV2.t.sol:225)
+
+
