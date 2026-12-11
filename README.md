@@ -4,11 +4,9 @@ Praktikum Blockchain & Distributed Ledger Technology
 
 | | |
 |---|---|
-| Nama | **(isi nama)** |
-| NIM | **(isi NIM)** |
-| URL repo | **(isi URL repo)** |
-
-> Hash commit di bawah adalah hash di repo yang saya buat. Setelah kamu push atau commit ulang di laptopmu, ganti dengan hash milikmu (`git log --oneline`).
+| Nama | Achmad Rafi |
+| NIM | 2313000018 |
+| URL repo | https://github.com/achmadrafi18-design/inspection-registry |
 
 ## Lingkungan dan versi
 
@@ -20,7 +18,7 @@ Praktikum Blockchain & Distributed Ledger Technology
 | Solidity | 0.8.39 (kompatibel dengan `pragma ^0.8.24`), profil default tanpa optimizer, profil `production` optimizer 200 run |
 | OpenZeppelin Contracts | 5.4.0 (`--save-exact`) |
 
-`hardhat.config.ts` membaca variabel opsional `SOLC_PATH`. Jika diisi, Hardhat memakai compiler lokal (mis. `soljson.js` dari paket npm `solc@0.8.39`) dan tidak mengunduh dari `binaries.soliditylang.org`. Variabel ini hanya dipakai di lingkungan yang memblokir host tersebut. Di laptop biasa, biarkan kosong.
+`hardhat.config.ts` membaca variabel opsional `SOLC_PATH`. Jika diisi, Hardhat memakai compiler lokal (mis. `soljson.js` dari paket npm `solc@0.8.39`) dan tidak mengunduh dari `binaries.soliditylang.org`. Variabel ini hanya dipakai di lingkungan yang memblokir host tersebut. Di laptop saya `SOLC_PATH` tidak diset; Hardhat mengunduh solc 0.8.39 secara otomatis.
 
 ## Perintah reproduksi
 
@@ -38,7 +36,7 @@ npx hardhat run scripts/week10-scenario.ts   # skenario manual 10 langkah (opsio
 
 - `contracts/InspectionRegistry.sol`: satu regulator `immutable`, semua address boleh `submit`, error `Unauthorized()`/`InvalidStatus()` tanpa konteks, `revoke(id)` tanpa alasan.
 - `contracts/InspectionRegistry.t.sol`: 4 test dasar (submit, regulator approve, non-regulator ditolak, duplicate ditolak).
-- Commit baseline: `4c2155c` (branch `main`). Hasil: 4 passing.
+- Commit baseline: `ad2e6a8` (branch `main`). Hasil: 4 passing.
 
 V1 dan test-nya **tidak diubah** di minggu 10 dan 11.
 
@@ -46,7 +44,7 @@ V1 dan test-nya **tidak diubah** di minggu 10 dan 11.
 
 ## Minggu ke-10: correctness dan kontrol akses (V2)
 
-Branch: `praktikum/minggu-10` · commit baseline `4c2155c` · commit V2 acuan `dc1e7ad` · commit final: lihat `git log`.
+Branch: `praktikum/minggu-10` · commit baseline `ad2e6a8` · commit V2 acuan `e12288f` · commit final: `2344090`.
 
 ### Ringkasan perubahan V1 → V2
 
@@ -152,9 +150,9 @@ V2 tidak melakukan external call di fungsi bisnis. Urutannya check (role, status
 
 Hash bukti hanya membuktikan kecocokan byte terhadap commitment, bukan kualitas inspeksi. `updatedAt` adalah timestamp blok, bukan waktu inspeksi. Satu address boleh memegang role vendor dan regulator sekaligus (V2 tidak melarang self-approval), dan `AccessControl` tidak menjamin pemisahan manusia atau organisasi.
 
-### Refleksi (DRAF, tulis ulang dengan kata-katamu sendiri, 100–150 kata)
+### Refleksi
 
-> Asumsi V1 yang berubah adalah bahwa "regulator" cukup satu alamat tetap. Di V2, siapa yang boleh bertindak menjadi data yang bisa diubah admin, sehingga muncul pertanyaan baru: apa yang terjadi pada histori saat role dicabut. Test yang paling meyakinkan adalah `testVendorCannotApprove`: saat mutation check menghapus `onlyRole(REGULATOR_ROLE)` dari `approve`, test ini langsung gagal dengan pesan `call should revert`, bersama `testUnauthorizedCallLeavesNoContractLogs` dan `testAdminCanReplaceRegulator`. Dari test individual `testRegrantDoesNotRestoreRevokedInspection` saya belajar bahwa memulihkan role berbeda dengan memulihkan status inspeksi. Risiko yang belum diatasi: satu address boleh memegang role vendor dan regulator sekaligus sehingga self-approval masih mungkin, dan hash bukti tidak membuktikan dokumen aslinya benar.
+> Asumsi V1 yang berubah adalah bahwa regulator cukup satu alamat tetap. Di V2 siapa yang boleh bertindak menjadi data yang dikelola admin lewat role, sehingga saya harus memikirkan apa yang terjadi pada histori ketika role dicabut. Test yang menangkap bug adalah `testVendorCannotApprove`: saat `onlyRole(REGULATOR_ROLE)` dihapus dari `approve`, test ini gagal dengan pesan `call should revert`, bersama `testUnauthorizedCallLeavesNoContractLogs` dan `testAdminCanReplaceRegulator`. Dari test individual `testRegrantDoesNotRestoreRevokedInspection` saya belajar bahwa memberi kembali role kepada vendor tidak sama dengan memulihkan inspeksi yang sudah REVOKED. Risiko yang belum diatasi: satu address masih boleh memegang role vendor dan regulator sekaligus sehingga self-approval mungkin terjadi, dan hash bukti tidak membuktikan dokumen inspeksinya benar.
 
 ### Deklarasi penggunaan AI
 
@@ -162,4 +160,7 @@ Hash bukti hanya membuktikan kecocokan byte terhadap commitment, bukan kualitas 
 |---|---|
 | Alat | Claude (Anthropic) |
 | Bagian yang dibantu | Rekonstruksi V1, penyalinan kode acuan V2 dari panduan, 3 test individual, skrip skenario manual, draf README/refleksi |
-| Cara verifikasi | **(isi sendiri, mis.)** menjalankan `npx hardhat test solidity` di WSL sendiri, membaca setiap test individual, mengulang mutation check, mencoba skenario Remix VM sendiri |
+| Cara verifikasi | Menjalankan ulang `npm ci` dan seluruh Solidity test di WSL laptop sendiri (37 passing); membaca ketiga test individual dan mencocokkannya dengan expected behavior; mengubah author commit menjadi nama sendiri |
+
+---
+
