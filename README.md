@@ -248,7 +248,7 @@ Bukti: `bukti/minggu-11/03` s.d. `06`. Mutasi hanya sementara. Kontrak yang di-c
 
 | | |
 |---|---|
-| Reviewer | **(nama pasangan)** |
+| Reviewer | Ferdian Dwi Ditama (23130000004) |
 | Temuan 1 | Tidak ada test yang memanggil `revoke` dengan caller tanpa `REGULATOR_ROLE`. Mutasi M3 (hapus `onlyRole` dari `revoke`) → **35 passing, 0 failing** (`07-M3-...SEBELUM-test-individual.txt`) |
 | Temuan 2 | Tidak ada test yang memeriksa log dari `submit`. Mutasi M4 (`InspectionSubmitted` mencatat evidence 0x0) → **35 passing, 0 failing** (`08-M4-...SEBELUM-test-individual.txt`) |
 | Respons | Menulis test lebih dulu, membuktikan test gagal pada mutasi, memulihkan kode, lalu menyimpan test sebagai regression protection. Kode produksi V2 sudah benar, jadi tidak ada perubahan produksi |
