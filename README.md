@@ -4,9 +4,9 @@ Praktikum Blockchain & Distributed Ledger Technology
 
 | | |
 |---|---|
-| Nama | **(isi nama)** |
-| NIM | **(isi NIM)** |
-| URL repo | **(isi URL repo)** |
+| Nama | Achmad Rafi |
+| NIM | 2313000018 |
+| URL repo | https://github.com/achmadrafi18-design/inspection-registry |
 
 > Hash commit di bawah adalah hash di repo yang saya buat. Setelah kamu push atau commit ulang di laptopmu, ganti dengan hash milikmu (`git log --oneline`).
 
